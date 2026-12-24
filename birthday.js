@@ -2,6 +2,9 @@
 const $ = id => document.getElementById(id);
 const gift = $("gift"), cake = $("cake"), cat = $("cat"), video = $("bouquet");
 const journey = $("journey"), proceed = $("continue");
+const finaleVideo = $("finaleVideo"), videoFrame = $("videoFrame"), playOverlay = $("playOverlay");
+const playLabel = $("playLabel"), videoBar = $("videoBar"), muteToggle = $("muteToggle");
+const muteLabel = $("muteLabel"), rewatch = $("rewatch");
 const clamp = x => Math.max(0, Math.min(1,x));
 const smooth = x => clamp(x)**2 * (3 - 2*clamp(x));
 const delay = ms => new Promise(resolve => setTimeout(resolve,ms));
@@ -529,6 +532,10 @@ function paintWords(ctx,dots,elapsed,turn,age,disk,stars,mask){
 async function startHeart(){
   if(done || scene()!=="journey") return;
   done=true;
+  if(finaleVideo.preload!=="auto"){
+    finaleVideo.preload="auto";
+    finaleVideo.load();
+  }
   journey.classList.add("fade");
   cat.classList.remove("visible");
   await delay(900);
@@ -641,8 +648,120 @@ async function sign(){
     await delay(100);
   }
   await delay(2000);
-  $("replay").hidden=false;
+  startFinale();
 }
+
+let finaleProgressFrame=0, finaleMotesReady=false;
+function setupFinaleLights(){
+  if(finaleMotesReady) return;
+  finaleMotesReady=true;
+  const host=$("finaleLights");
+  for(let i=0;i<26;i++){
+    const mote=document.createElement("i"), size=1.2+Math.random()**2.6*3.2;
+    mote.className="mote";
+    mote.style.cssText='top:'+Math.random()*100+'%;left:'+Math.random()*100+'%;width:'+size+'px;height:'+size+'px;animation-delay:-'+Math.random()*14+'s';
+    host.append(mote);
+  }
+}
+function syncMuteUI(){
+  const muted=finaleVideo.muted;
+  muteToggle.classList.toggle("muted",muted);
+  muteLabel.textContent=muted?"Muted":"Sound";
+  muteToggle.setAttribute("aria-pressed",String(muted));
+}
+function tickFinaleProgress(){
+  finaleProgressFrame=0;
+  if(scene()!=="finale") return;
+  if(finaleVideo.duration>0){
+    videoBar.style.transform='scaleX('+clamp(finaleVideo.currentTime/finaleVideo.duration)+')';
+  }
+  if(!finaleVideo.paused && !finaleVideo.ended){
+    finaleProgressFrame=requestAnimationFrame(tickFinaleProgress);
+  }
+}
+function syncFinaleUI(label){
+  const playing=!finaleVideo.paused && !finaleVideo.ended;
+  videoFrame.classList.toggle("playing",playing);
+  if(label) playLabel.textContent=label;
+  else if(finaleVideo.ended) playLabel.textContent="Watch again ♡";
+  else playLabel.textContent=finaleVideo.currentTime>0?"Resume":"Tap to play";
+  syncMuteUI();
+  cancelAnimationFrame(finaleProgressFrame);
+  if(playing) finaleProgressFrame=requestAnimationFrame(tickFinaleProgress);
+}
+async function playFinale(restart=false){
+  if(finaleVideo.error) finaleVideo.load();
+  if(restart || finaleVideo.ended) finaleVideo.currentTime=0;
+  rewatch.hidden=true;
+  try{
+    await finaleVideo.play();
+    syncFinaleUI();
+  }catch{
+    syncFinaleUI("Tap to play with sound");
+  }
+}
+async function startFinale(){
+  if(scene()!=="glass") return;
+  setupFinaleLights();
+  $("glass").classList.add("fade");
+  await delay(900);
+  reveal("finale");
+  finaleVideo.currentTime=0;
+  finaleVideo.muted=false;
+  videoBar.style.transform="scaleX(0)";
+  rewatch.hidden=true;
+  syncFinaleUI();
+  try{
+    await finaleVideo.play();
+    syncFinaleUI();
+  }catch{
+    finaleVideo.pause();
+    syncFinaleUI("Tap to play with sound");
+  }
+}
+playOverlay.addEventListener("click",()=>{
+  if(scene()!=="finale") return;
+  if(finaleVideo.ended) finaleVideo.muted=false;
+  playFinale(finaleVideo.ended);
+});
+finaleVideo.addEventListener("click",()=>{
+  if(scene()!=="finale") return;
+  if(finaleVideo.paused || finaleVideo.ended) playFinale(finaleVideo.ended);
+  else {
+    finaleVideo.pause();
+    syncFinaleUI("Resume");
+  }
+});
+finaleVideo.addEventListener("play",()=>syncFinaleUI());
+finaleVideo.addEventListener("pause",()=>{if(!finaleVideo.ended) syncFinaleUI()});
+finaleVideo.addEventListener("ended",()=>{
+  videoBar.style.transform="scaleX(1)";
+  rewatch.hidden=false;
+  syncFinaleUI("Watch again ♡");
+});
+finaleVideo.addEventListener("error",()=>{
+  syncFinaleUI("Tap to retry");
+});
+muteToggle.addEventListener("click",()=>{
+  finaleVideo.muted=!finaleVideo.muted;
+  syncMuteUI();
+  if(finaleVideo.paused && !finaleVideo.ended) playFinale(false);
+});
+rewatch.addEventListener("click",()=>{
+  finaleVideo.muted=false;
+  playFinale(true);
+});
+document.addEventListener("keydown",e=>{
+  if(scene()!=="finale") return;
+  if(e.key==="m" || e.key==="M"){
+    finaleVideo.muted=!finaleVideo.muted;
+    syncMuteUI();
+  } else if((e.key===" " || e.key==="Enter") && e.target===document.body){
+    e.preventDefault();
+    if(finaleVideo.paused || finaleVideo.ended) playFinale(finaleVideo.ended);
+    else finaleVideo.pause();
+  }
+});
 $("replay").onclick=()=>location.reload();
 window.addEventListener("resize",()=>{
   if(scene()==="journey")measureJourney();

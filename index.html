@@ -65,7 +65,34 @@
       </g>
       <circle r="2.6" visibility="hidden"/>
     </svg>
-    <button id="replay" aria-label="Play again" hidden>↻ &nbsp; Again</button>
+  </section>
+  <section id="finale" class="screen" hidden aria-label="Birthday video">
+    <div id="finaleLights" aria-hidden="true"></div>
+    <div class="finale-wrap">
+      <p class="finale-title">For you, always ♡</p>
+      <div class="video-frame" id="videoFrame">
+        <video id="finaleVideo" playsinline webkit-playsinline preload="metadata" src="assets/kromy.mp4" aria-label="Birthday video"></video>
+        <button id="playOverlay" type="button" aria-label="Play video">
+          <span class="play-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 6.2c0-.9.98-1.45 1.75-.98l9.1 5.8c.7.45.7 1.51 0 1.96l-9.1 5.8c-.77.47-1.75-.08-1.75-.98V6.2z"/></svg>
+          </span>
+          <span id="playLabel">Tap to play</span>
+        </button>
+        <div class="video-progress" aria-hidden="true"><i id="videoBar"></i></div>
+      </div>
+      <div class="finale-actions">
+        <button id="muteToggle" type="button" class="pill" aria-label="Mute or unmute video">
+          <svg class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+            <path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.8a8.8 8.8 0 0 1 0 12.4"/>
+            <path class="slash" d="M22 9l-6 6M16 9l6 6"/>
+          </svg>
+          <span id="muteLabel">Sound</span>
+        </button>
+        <button id="rewatch" type="button" class="pill" hidden>↻ &nbsp; Watch again</button>
+        <button id="replay" type="button" class="pill">♡ &nbsp; From the start</button>
+      </div>
+    </div>
   </section>
   <div id="cat" aria-hidden="true">
     <svg viewBox="0 0 108 100" fill="#fffaf1" stroke="#573a36" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
