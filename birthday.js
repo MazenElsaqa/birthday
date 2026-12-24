@@ -2,9 +2,8 @@
 const $ = id => document.getElementById(id);
 const gift = $("gift"), cake = $("cake"), cat = $("cat"), video = $("bouquet");
 const journey = $("journey"), proceed = $("continue");
-const finaleVideo = $("finaleVideo"), videoFrame = $("videoFrame"), playOverlay = $("playOverlay");
-const playLabel = $("playLabel"), videoBar = $("videoBar"), muteToggle = $("muteToggle");
-const muteLabel = $("muteLabel"), rewatch = $("rewatch");
+const finale = $("finale"), finaleVideo = $("finaleVideo"), playOverlay = $("playOverlay");
+const playLabel = $("playLabel"), videoBar = $("videoBar"), muteToggle = $("muteToggle"), rewatch = $("rewatch");
 const clamp = x => Math.max(0, Math.min(1,x));
 const smooth = x => clamp(x)**2 * (3 - 2*clamp(x));
 const delay = ms => new Promise(resolve => setTimeout(resolve,ms));
@@ -651,23 +650,12 @@ async function sign(){
   startFinale();
 }
 
-let finaleProgressFrame=0, finaleMotesReady=false;
-function setupFinaleLights(){
-  if(finaleMotesReady) return;
-  finaleMotesReady=true;
-  const host=$("finaleLights");
-  for(let i=0;i<26;i++){
-    const mote=document.createElement("i"), size=1.2+Math.random()**2.6*3.2;
-    mote.className="mote";
-    mote.style.cssText='top:'+Math.random()*100+'%;left:'+Math.random()*100+'%;width:'+size+'px;height:'+size+'px;animation-delay:-'+Math.random()*14+'s';
-    host.append(mote);
-  }
-}
+let finaleProgressFrame=0;
 function syncMuteUI(){
   const muted=finaleVideo.muted;
   muteToggle.classList.toggle("muted",muted);
-  muteLabel.textContent=muted?"Muted":"Sound";
   muteToggle.setAttribute("aria-pressed",String(muted));
+  muteToggle.setAttribute("aria-label",muted?"Unmute video":"Mute video");
 }
 function tickFinaleProgress(){
   finaleProgressFrame=0;
@@ -681,7 +669,7 @@ function tickFinaleProgress(){
 }
 function syncFinaleUI(label){
   const playing=!finaleVideo.paused && !finaleVideo.ended;
-  videoFrame.classList.toggle("playing",playing);
+  finale.classList.toggle("playing",playing);
   if(label) playLabel.textContent=label;
   else if(finaleVideo.ended) playLabel.textContent="Watch again ♡";
   else playLabel.textContent=finaleVideo.currentTime>0?"Resume":"Tap to play";
@@ -702,7 +690,6 @@ async function playFinale(restart=false){
 }
 async function startFinale(){
   if(scene()!=="glass") return;
-  setupFinaleLights();
   $("glass").classList.add("fade");
   await delay(900);
   reveal("finale");
