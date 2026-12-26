@@ -82,10 +82,152 @@
       </svg>
     </button>
     <div class="finale-actions" id="finaleActions">
+      <button id="openLetterBtn" type="button" class="pill pill-ar" hidden dir="rtl" lang="ar">جواب ليكي</button>
       <button id="rewatch" type="button" class="pill" hidden>↻ &nbsp; Watch again</button>
       <button id="replay" type="button" class="pill">♡ &nbsp; From the start</button>
     </div>
     <div class="video-progress" aria-hidden="true"><i id="videoBar"></i></div>
+  </section>
+  <section id="letterScene" class="screen" hidden data-stage="locked" lang="ar" aria-label="جواب ليمنى">
+    <div id="vaultStage">
+      <div id="letterLights" aria-hidden="true"></div>
+      <div id="desk">
+        <svg id="bottle" viewBox="0 0 220 410" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+          <defs>
+            <linearGradient id="glassTint">
+              <stop stop-color="#238b9b"/><stop offset=".14" stop-color="#83e4d7" stop-opacity=".7"/>
+              <stop offset=".35" stop-color="#4296ad" stop-opacity=".3"/><stop offset=".75" stop-color="#144771" stop-opacity=".36"/>
+              <stop offset="1" stop-color="#61d4d1" stop-opacity=".78"/>
+            </linearGradient>
+            <linearGradient id="mapTint">
+              <stop stop-color="#d39055"/><stop offset=".32" stop-color="#ffedbd"/><stop offset=".75" stop-color="#ffd58a"/><stop offset="1" stop-color="#ae5c36"/>
+            </linearGradient>
+            <path id="flask" d="M80 55H140V128C140 169 200 157 200 229V363Q200 395 169 397Q110 403 51 397Q20 395 20 363V229C20 157 80 169 80 128Z"/>
+          </defs>
+          <use href="#flask" fill="#204b66" fill-opacity=".66" stroke="#122335" stroke-width="9"/>
+          <path d="M28 312Q66 284 110 306T192 312V366Q192 390 167 390H52Q28 390 28 366Z" fill="#68cac5" opacity=".38"/>
+          <g id="cork" stroke="#562d29" stroke-width="4">
+            <path d="M77 19Q110 10 143 19L136 83H84Z" fill="#b87042"/>
+            <ellipse cx="110" cy="19" rx="33" ry="8" fill="#ecac67"/>
+            <path d="M88 36l4 2m15 5h1m15-12l4-1m-29 2h1" stroke="#88422a"/>
+          </g>
+          <g id="scrollMap">
+            <g stroke="#804126" stroke-width="3">
+              <path d="M83 187L100 181L111 185L131 181L138 356Q120 364 86 359Z" fill="url(#mapTint)"/>
+              <path d="M92 187L95 252M96 277L95 356M124 187L127 355" stroke="#ad6138" stroke-width="2" opacity=".6"/>
+              <path d="M106 198q24 14 3 27t3 24M113 284q-23 10-1 24t3 18" stroke-dasharray="3 6" fill="none"/>
+              <path d="M106 326L121 340M121 326L106 340" stroke="#b23537" stroke-width="4"/>
+              <path d="M84 253L135 257V273L84 269Z" fill="#d35256"/>
+              <circle cx="111" cy="263" r="12" fill="#f6ae59"/>
+              <path d="M111 270C91 255 111 253 111 260C112 253 132 255 111 270" fill="#aa3546" stroke="none"/>
+            </g>
+          </g>
+          <use href="#flask" fill="url(#glassTint)" stroke="#a4f4e2" stroke-width="4"/>
+          <g fill="none" stroke="#e2fff4">
+            <path d="M38 272V225Q38 194 66 181M38 292V307" stroke-width="10" opacity=".83"/>
+            <path d="M184 288V354Q184 377 164 379L125 381M91 75V103" stroke-width="5" opacity=".63"/>
+            <path d="M33 374Q107 389 187 374" opacity=".6" stroke-width="3"/>
+          </g>
+          <rect x="69" y="46" width="82" height="25" rx="8" fill="url(#glassTint)" stroke="#aef7e1" stroke-width="4"/>
+          <path d="M80 54H111" stroke="#fff9dd" stroke-width="5"/>
+          <g stroke="#85442e" stroke-width="12" fill="none">
+            <path id="rope" d="M78 117L143 110M78 105L142 123M78 130L142 116"/>
+            <use href="#rope" stroke="#e8a86a" stroke-width="7"/>
+            <path d="M139 117Q172 95 170 114Q166 131 139 117Q158 159 171 141Q177 126 139 117L150 172" stroke="#efb878" stroke-width="5"/>
+          </g>
+          <path d="M151 185C111 163 142 146 150 160C164 143 185 169 151 185" fill="#fa8590" stroke="#8e3547" stroke-width="3"/>
+          <path d="M38 222Q40 245 55 246Q40 249 38 271Q35 249 21 246Q35 244 38 222" fill="#fffde4"/>
+        </svg>
+        <button id="envelope" type="button" aria-label="فتح جواب يمنى">
+          <svg class="hoodTrim" viewBox="0 0 320 80" aria-hidden="true">
+            <defs>
+              <linearGradient id="earInk" x2=".8" y2="1">
+                <stop stop-color="#171120"/><stop offset=".55" stop-color="#49394f"/><stop offset="1" stop-color="#19141e"/>
+              </linearGradient>
+              <radialGradient id="pom" cx=".34" cy=".26" r=".76">
+                <stop stop-color="#79637b"/><stop offset=".52" stop-color="#403449"/><stop offset="1" stop-color="#18101f"/>
+              </radialGradient>
+              <g id="tip">
+                <path d="M16 14L108 60L86 76H26Z" fill="url(#earInk)" stroke="#956480" stroke-width="1.5"/>
+                <path d="M28 28L83 56H33Z" fill="#eb96bd"/>
+                <circle cx="16" cy="14" r="11" fill="url(#pom)" stroke="#a4799d"/>
+              </g>
+            </defs>
+            <use href="#tip"/><use href="#tip" transform="translate(320) scale(-1 1)"/>
+          </svg>
+          <span class="env-peek"></span>
+          <span class="env-pocket"></span>
+          <svg class="trim" viewBox="0 0 320 198" aria-hidden="true">
+            <path d="M10 173L10 22M310 173V22M13 189H307" stroke="#edbedf" stroke-dasharray="4 5" fill="none" opacity=".8"/>
+            <g fill="#f4a4ca">
+              <path id="starStitch" d="M34 144Q35 157 45 158Q35 159 34 172Q33 159 23 158Q33 157 34 144"/>
+              <use href="#starStitch" transform="translate(320) scale(-1 1)"/>
+              <use href="#starStitch" transform="translate(32 59) scale(.55)"/>
+              <use href="#starStitch" transform="translate(288 59) scale(-.55 .55)"/>
+              <circle cx="51" cy="162" r="2"/><circle cx="269" cy="162" r="2"/>
+            </g>
+          </svg>
+          <span class="env-flap"><span dir="rtl">إلى يمنى</span></span>
+          <svg id="heartLock" viewBox="0 0 100 114" aria-hidden="true">
+            <defs>
+              <linearGradient id="silver" x2=".9" y2=".3">
+                <stop stop-color="#8c658a"/><stop offset=".25" stop-color="#fffaff"/><stop offset=".55" stop-color="#c3a6c4"/><stop offset=".8" stop-color="#fff5fd"/><stop offset="1" stop-color="#845c8a"/>
+              </linearGradient>
+              <radialGradient id="rose" cx=".36" cy=".23" r=".8">
+                <stop stop-color="#ffc9e1"/><stop offset=".58" stop-color="#ff95c3"/><stop offset=".9" stop-color="#e5649c"/><stop offset="1" stop-color="#a53069"/>
+              </radialGradient>
+            </defs>
+            <path d="M25 49V33C25 0 75 0 75 33V49" fill="none" stroke="#23132e" stroke-width="16"/>
+            <path d="M25 49V33C25 0 75 0 75 33V49" fill="none" stroke="url(#silver)" stroke-width="10"/>
+            <path d="M30 94C-14 85 4 28 50 28S114 85 70 94V100Q70 108 62 108H38Q30 108 30 100Z" stroke="#37182e" stroke-width="3" fill="url(#rose)"/>
+            <g fill="#37263c">
+              <ellipse cx="29" cy="70" rx="8" ry="11" transform="rotate(12 29 70)"/>
+              <ellipse cx="71" cy="70" rx="8" ry="11" transform="rotate(-12 71 70)"/>
+              <path d="M47 78A5.5 5.5 0 1 1 53 78L55 87H45Z"/>
+            </g>
+            <path d="M44 108V98M56 108V98" stroke="#74264f" stroke-width="3" stroke-linecap="round"/>
+            <path d="M21 51Q26 43 37 40" stroke="#fff8" stroke-width="5" stroke-linecap="round" fill="none"/>
+          </svg>
+        </button>
+        <button id="keyButton" type="button" aria-label="مفتاح الجواب">
+          <img class="courier" src="assets/courier.png" alt="" draggable="false">
+          <svg id="heldKey" viewBox="0 0 50 108" aria-hidden="true" stroke-linejoin="round">
+            <defs><linearGradient id="keyFinish">
+              <stop stop-color="#c05892"/><stop offset=".32" stop-color="#fff5fb"/><stop offset=".59" stop-color="#ffabd6"/><stop offset="1" stop-color="#e177ac"/>
+            </linearGradient></defs>
+            <path id="keyShape" d="M20 44C-18 12 16 -4 25 13C34 -4 68 12 30 44V76H45V86H39V94H45V101H20Z M25 34C48 14 30 11 25 24C20 11 2 14 25 34Z" fill="url(#keyFinish)" fill-rule="evenodd" stroke="#642445" stroke-width="2.8"/>
+            <path d="M24 50V94M11 18Q12 12 17 14" fill="none" stroke="#ffeeff" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="parchmentStage" hidden>
+      <article id="parchmentSheet" dir="rtl" tabindex="-1" aria-label="الجواب">
+        <div id="letterView">
+        <div id="letterDate"></div>
+        <h2 id="letterGreeting"></h2>
+        <div id="letterBody"></div>
+        <p id="letterClosing"></p>
+        <button id="letterSignature" type="button"></button>
+        </div>
+        <form id="letterEditor" hidden autocomplete="off">
+          <h2>تعديل الجواب</h2>
+          <p>التغييرات بتتحفظ على المتصفح ده بس.</p>
+          <label>التاريخ<input name="date" dir="ltr"></label>
+          <label>التحية<input name="greeting"></label>
+          <label>الرسالة<textarea name="message" rows="9" required></textarea></label>
+          <label>الخاتمة<textarea name="closing" rows="2"></textarea></label>
+          <label>التوقيع<input name="signature" required></label>
+          <div id="saveError" role="alert"></div>
+          <button type="submit">حفظ</button>
+          <button type="button" id="editCancel">إلغاء</button>
+        </form>
+      </article>
+      <div id="letterActions" dir="rtl" lang="ar">
+        <button id="watchVideoAgain" type="button" class="pill pill-ar">↻ &nbsp; مشاهدة الفيديو</button>
+        <button id="letterReplay" type="button" class="pill pill-ar">♡ &nbsp; من الأول</button>
+      </div>
+    </div>
   </section>
   <div id="cat" aria-hidden="true">
     <svg viewBox="0 0 108 100" fill="#fffaf1" stroke="#573a36" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -132,5 +274,13 @@
     </svg>
   </div>
 </main>
+<dialog id="pinDialog" dir="rtl" lang="ar" aria-labelledby="pinTitle">
+  <form id="pinForm" autocomplete="off">
+    <label id="pinTitle">رمز التعديل<input id="letterPin" dir="ltr" type="password" inputmode="numeric" maxlength="4" required autofocus></label>
+    <div id="pinError" role="alert"></div>
+    <button type="submit">دخول</button>
+    <button type="button" id="pinCancel">إلغاء</button>
+  </form>
+</dialog>
 </body>
 </html>

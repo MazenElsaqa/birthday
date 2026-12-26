@@ -92,6 +92,7 @@ footer{height:85svh;display:grid;place-items:center;font-size:56px;color:#ff9e9a
 .icon-sound .slash{display:none}
 #muteToggle.muted .icon-sound .wave{display:none}
 #muteToggle.muted .icon-sound .slash{display:inline}
+.pill-ar{font-family:'Amiri','Geeza Pro',serif;font-size:clamp(16px,2.3dvh,19px);padding:9px 20px}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 @keyframes wish{0%,100%{opacity:0;transform:translateY(6px)}20%,80%{opacity:1;transform:translateY(-6px) scale(1.08)}}
 @keyframes flicker{0%{transform:skewX(-6deg) scaleY(.95)}35%{transform:skewX(1deg) scaleY(1.04)}68%{transform:skewX(7deg) scaleY(.96)}100%{transform:skewX(-2deg) scaleY(1.1)}}
@@ -151,3 +152,106 @@ footer{height:85svh;display:grid;place-items:center;font-size:56px;color:#ff9e9a
 #cat.walking .reach{opacity:0;transition:none}
 @keyframes doze{50%{transform:scaleY(1.045)}}
 @media(prefers-reduced-motion:reduce){#cat *{animation:none!important;transition:none!important}}
+
+/* Message in a bottle */
+@font-face{font-family:Amiri;src:url(assets/amiri.woff2);font-display:swap}
+@font-face{font-family:"Aref Ruqaa";src:url(assets/aref-ruqaa.woff2);font-display:swap}
+#letterScene{display:block;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 53%,#351d2d,#130e1d 47%,#050409 83%)}
+#vaultStage{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;transition:opacity .85s}
+/* The scroll clears the neck at 3.54s. Change the whole palette in the dark. */
+#vaultStage:after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:#000;opacity:0;animation:nightfall 3s 3.4s ease-in-out}
+@keyframes nightfall{0%,100%{opacity:0}15%,48%{opacity:1}}
+#letterLights{
+  position:absolute;inset:0;pointer-events:none;
+  --light:#f6ddff;--halo:0 0 6px 2px #d392ff,0 0 17px 6px #a445ffbf,0 0 52px 19px #8931ef40;
+  --dust:#dcadff;--spark:0 0 7px 2px #b858ff7a;--wire:#72468a;--socket:#583064;
+  --sky:radial-gradient(ellipse at 50% 48%,#412052,#1b0f2d 49%,#06040d 87%);
+  background:var(--sky);animation:lanternColor 4.25s step-end;
+}
+@keyframes lanternColor{
+  from{
+    --light:#ffefa7;--halo:0 0 5px 2px #ffb242,0 0 15px 5px #ff781aab,0 0 44px 14px #fb77162e;
+    --dust:#ffc672;--spark:0 0 6px 2px #ff971659;--wire:#634124;--socket:#734321;--sky:transparent;
+  }
+}
+#letterLights path{stroke:var(--wire)}
+#letterLights .bulb{animation:none;background:var(--light);box-shadow:var(--halo)}
+#letterLights .bulb:before{background:var(--socket)}
+#letterLights .mote{background:var(--dust);box-shadow:var(--spark)}
+#letterLights svg{position:absolute;inset:0;overflow:visible;width:100%;height:clamp(45px,13dvh,130px)}
+#desk{position:relative;width:min(100vw,64dvh,510px);aspect-ratio:2/3;isolation:isolate;container-type:inline-size}
+#desk:before{content:"";position:absolute;inset:8% -12%;background:radial-gradient(ellipse,#f7a96f20,transparent 68%);pointer-events:none}
+#bottle{position:absolute;width:54%;left:23%;top:16.45%;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 22px #86efeb32);animation:driftBottle 4.25s ease-in-out both}
+#cork{animation:uncork .95s 1.85s ease-in both;transform-origin:110px 42px}
+#scrollMap{transform-origin:110px 270px;animation:retrieve 1.65s 2.22s ease-in-out both}
+@keyframes driftBottle{
+  0%{transform:translateY(15%) rotate(-24deg);opacity:0}
+  24%{transform:translateY(-3%) rotate(12deg);opacity:1}
+  45%,55%{transform:none}
+  84%{transform:translateY(52%);opacity:1}
+  100%{transform:translateY(84%);opacity:0}
+}
+@keyframes uncork{0%{transform:none}40%{transform:translate(5px,-95px) rotate(15deg);opacity:1}100%{transform:translate(150px,-129px) rotate(170deg);opacity:0}}
+@keyframes retrieve{0%{transform:rotate(-10deg)}30%{transform:translateY(-36px) scaleX(.7)}80%,100%{transform:translateY(-272px) scaleX(.72)}83%{opacity:1}100%{opacity:0}}
+#keyButton,#envelope{position:absolute;display:block;padding:0;touch-action:manipulation}
+#keyButton{z-index:3;width:38%;aspect-ratio:1122/1402;left:31%;top:68%;animation:deliver 1.3s 6.95s cubic-bezier(.28,.66,.32,1) both}
+#keyButton:before{content:"";position:absolute;inset:94% 12% -6%;background:radial-gradient(ellipse,#040107c7,transparent 71%)}
+.courier{display:block;position:absolute;inset:0;width:100%;filter:drop-shadow(0 0 11px #ea8dc338);pointer-events:none}
+@keyframes deliver{0%{transform:translate(125%,30%) rotate(9deg);opacity:0}55%{opacity:1;transform:translate(32%,-5%) rotate(-6deg)}100%{transform:none}}
+#heldKey{position:absolute;width:23%;left:39%;top:76%;translate:0 -50%;transform:rotate(80deg);filter:drop-shadow(0 2px 1px #40193894)}
+[data-stage=locked] #heldKey{animation:glint 3.8s ease-in-out infinite}
+@keyframes glint{0%,65%,100%{filter:drop-shadow(0 1px 1px #461839)}82%{filter:brightness(1.18) drop-shadow(0 0 6px #ff90ce)}}
+[data-stage=unlocked] #heldKey,[data-stage=open] #heldKey{opacity:0}
+#envelope{width:76%;aspect-ratio:1.62;left:12%;top:50%;translate:0 -50%;background:#261929;border-radius:10px;perspective:1000px;box-shadow:0 0 0 2px #c487ac,0 6px 0 #6a4061,0 18px 26px #05020899,0 0 58px #ef85cd36;transition:translate 1.2s .3s;animation:unroll 1.6s 5.6s ease-in-out backwards}
+@keyframes unroll{
+  0%{opacity:0;transform:rotate(-90deg) scale(.53,.19)}
+  20%{opacity:1;transform:rotate(-65deg) scale(.58,.24)}
+  76%{transform:rotate(3deg) scale(1.025)}
+  100%{transform:none}
+}
+.hoodTrim{position:absolute;width:100%;left:0;top:-27%;z-index:-1;transition:opacity .4s,transform .55s}
+.flap-open .hoodTrim{opacity:0;transform:translateY(60%)}
+.trim{position:absolute;inset:0;width:100%;pointer-events:none}
+#heartLock{position:absolute;z-index:2;width:23%;left:38.5%;top:56%;translate:0 -50%;filter:drop-shadow(0 5px 4px #1404128a);transition:opacity .5s,transform .65s}
+[data-stage=unlocked] #heartLock,[data-stage=open] #heartLock{opacity:0;transform:translate(20%,60%) rotate(24deg)}
+.env-flap,.env-pocket,.env-pocket:before,.env-pocket:after,.env-flap:before,.env-peek{position:absolute;inset:0;display:block;border-radius:9px}
+.env-pocket{clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);background:linear-gradient(90deg,#f9b2d2,#c26096 33%,#b7528b 68%,#eca5cf)}
+.env-pocket:before,.env-pocket:after{content:"";clip-path:polygon(-2% 100%,50% 40%,102% 100%,102% 102%,-2% 102%);background:#8c4b77}
+.env-pocket:after{background:linear-gradient(145deg,#766282,#382d44 62%,#241c2e);top:1.8%}
+.env-flap{z-index:1;transform-origin:center top;transition:transform 1.05s ease-in-out;filter:drop-shadow(0 2px 0 #ffacda) drop-shadow(0 5px 5px #180e2080)}
+.env-flap:before{content:"";clip-path:polygon(0 0,100% 0,100% 4%,52% 60%,50% 61%,48% 60%,0 4%);background:radial-gradient(ellipse at 32% -10%,#685471,#352b40 36%,#231d2d 64%)}
+.env-flap span{position:absolute;top:10%;left:0;right:0;text-align:center;color:#ffe2f4;text-shadow:0 2px 3px #1d0d21;font:400 6.8cqw/1.25 "Aref Ruqaa",serif;transition:opacity .35s}
+.env-peek{inset:7% 5%;background:#fff1ce;transition:transform 1.3s cubic-bezier(.25,.7,.3,1);box-shadow:0 0 8px #35130688}
+.flap-open .env-flap{transform:rotateX(178deg);z-index:-1;transition:transform 1.05s ease-in-out,z-index 0s .52s}
+.flap-open .env-flap span{opacity:0}
+#envelope.opened{translate:0 -15%}
+.opened .env-peek{transform:translateY(-102%)}
+[data-stage=unlocked] .courier,[data-stage=unlocked] #keyButton:before{opacity:0;transition:opacity .7s}
+@media(prefers-reduced-motion:reduce){#bottle{display:none}}
+[data-stage=open] #vaultStage{opacity:0;visibility:hidden;transition:opacity .85s,visibility 0s .85s}
+#parchmentStage{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(22px,env(safe-area-inset-top)) 0 max(22px,env(safe-area-inset-bottom));gap:22px;opacity:0;transform:translateY(11vh) scale(.8);transition:opacity .8s,transform 1.15s cubic-bezier(.21,.65,.22,1)}
+[data-stage=open] #parchmentStage{opacity:1;transform:none}
+#parchmentSheet{position:relative;width:min(91vw,550px);padding:clamp(24px,7vw,48px);background:linear-gradient(177deg,transparent 32%,#7446220a 33%,#ffffff45 33.3%,transparent 34%,transparent 65%,#9a714e12 66%,#fff7 66.2%,transparent 67%),linear-gradient(115deg,#fff2d7,#fae9ce 46%,#f5dcb7);box-shadow:0 10px 35px #100300ab,inset 0 0 35px #ab692430;color:#3a211d;outline:none;border-radius:2px;font:clamp(19px,4.9vw,22px)/1.74 Amiri,serif;text-align:right;user-select:text;-webkit-user-select:text}
+#letterDate{direction:ltr;float:left;color:#8f5841;font-size:.85em}
+#letterGreeting,#letterClosing,#letterSignature{font:400 1.48em/1.6 "Aref Ruqaa",serif;white-space:normal;color:#722723;text-align:right;text-shadow:none}
+#letterBody p{margin:.65em 0}
+#letterClosing{font-size:1.12em;margin:1em 0 .4em}
+#letterSignature{text-align:left;transform:rotate(-5deg);transform-origin:left}
+#letterActions{display:flex;gap:12px}
+#letterActions button{background:none;border:0;color:#ffdfbf}
+@media(prefers-reduced-motion:reduce){#letterScene *,#vaultStage:after,#desk:before{animation:none!important;transition:none!important}}
+
+#letterSignature{display:block;width:fit-content;max-width:100%;margin-right:auto;padding:0;min-height:44px;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:default}
+#letterView{overflow-wrap:anywhere}
+#letterBody p,#letterClosing{white-space:pre-line}
+#pinDialog{width:min(86vw,310px);padding:26px;border:none;border-radius:16px;background:#fff0d9;color:#542332;text-align:center}
+#pinDialog::backdrop{background:#110818bf}
+#pinForm,#letterEditor{font:20px/1.5 Amiri,serif}
+#letterEditor h2{color:#722723;font:28px "Aref Ruqaa",serif;text-shadow:none;white-space:normal}
+#letterEditor p{text-align:center;font-size:17px;margin:10px 0}
+#pinForm input,#letterEditor :is(input,textarea){display:block;width:100%;margin:4px 0 12px;padding:8px 12px;border:1px solid #bd9784;border-radius:8px;background:#fffcf5;color:#381e2a;font:inherit;user-select:text;-webkit-user-select:text}
+#letterEditor textarea{resize:vertical}
+#pinForm input{text-align:center;letter-spacing:.5em;font-family:system-ui}
+#pinForm button,#letterEditor button{padding:7px 22px;border-radius:12px;min-height:44px}
+#pinForm button[type=submit],#letterEditor button[type=submit]{background:#702840;color:white}
+#pinError,#saveError{color:#992036;font-size:18px}

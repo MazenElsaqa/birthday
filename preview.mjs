@@ -2,7 +2,8 @@
 import {createServer} from 'node:http';
 import {createReadStream, statSync} from 'node:fs';
 import {extname} from 'node:path';
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mp4':'video/mp4','.jpg':'image/jpeg','.ttf':'font/ttf'};
+const types = {'.png':'image/png','.woff2':'font/woff2','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mp4':'video/mp4','.jpg':'image/jpeg','.ttf':'font/ttf'};
+const port=Number(process.env.PORT || 8188);
 createServer((req,res)=>{
   const path = new URL(req.url,'http://localhost').pathname.slice(1) || 'index.html';
   const file = new URL(path,import.meta.url);
@@ -20,4 +21,4 @@ createServer((req,res)=>{
   const stream=createReadStream(file,{start,end});
   res.on('close',()=>stream.destroy());
   stream.pipe(res);
-}).listen(8188,'127.0.0.1',()=>console.log('http://127.0.0.1:8188/'));
+}).listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port+'/'));

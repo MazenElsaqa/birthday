@@ -4,6 +4,9 @@ const gift = $("gift"), cake = $("cake"), cat = $("cat"), video = $("bouquet");
 const journey = $("journey"), proceed = $("continue");
 const finale = $("finale"), finaleVideo = $("finaleVideo"), playOverlay = $("playOverlay");
 const playLabel = $("playLabel"), videoBar = $("videoBar"), muteToggle = $("muteToggle"), rewatch = $("rewatch");
+const openLetterBtn = $("openLetterBtn"), letterScene = $("letterScene"), envelope = $("envelope");
+const heartLock = $("heartLock"), keyButton = $("keyButton"), heldKey = $("heldKey");
+const parchmentStage = $("parchmentStage");
 const clamp = x => Math.max(0, Math.min(1,x));
 const smooth = x => clamp(x)**2 * (3 - 2*clamp(x));
 const delay = ms => new Promise(resolve => setTimeout(resolve,ms));
@@ -20,12 +23,11 @@ function reveal(id) {
   screen.classList.remove("fade");
 }
 
-function lights() {
-  const host = $("lights");
+function lights(host=$("lights")) {
   host.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 12 Q50 130 100 12" stroke="#634124" stroke-width="1.5" vector-effect="non-scaling-stroke" fill="none"/></svg>';
   const elapsed=performance.now()-openingTime;
   const height = host.firstChild.getBoundingClientRect().height;
-  const n = Math.max(9,Math.floor(innerWidth/65));
+  const n = host.id==="letterLights" ? 2*Math.max(5,Math.round(innerWidth/130)) : Math.max(9,Math.floor(innerWidth/65));
   for (let i=0; i<n; i++) {
     const x = (i+.5)/n;
     const bulb = document.createElement("i");
@@ -677,10 +679,13 @@ function syncFinaleUI(label){
   cancelAnimationFrame(finaleProgressFrame);
   if(playing) finaleProgressFrame=requestAnimationFrame(tickFinaleProgress);
 }
+let finaleEndTimer=0;
 async function playFinale(restart=false){
+  clearTimeout(finaleEndTimer);
   if(finaleVideo.error) finaleVideo.load();
   if(restart || finaleVideo.ended) finaleVideo.currentTime=0;
   rewatch.hidden=true;
+  openLetterBtn.hidden=true;
   try{
     await finaleVideo.play();
     syncFinaleUI();
@@ -689,14 +694,16 @@ async function playFinale(restart=false){
   }
 }
 async function startFinale(){
-  if(scene()!=="glass") return;
-  $("glass").classList.add("fade");
-  await delay(900);
+  if(scene()!=="glass" && scene()!=="letterScene") return;
+  clearTimeout(finaleEndTimer);
+  $(scene()).classList.add("fade");
+  await delay(850);
   reveal("finale");
   finaleVideo.currentTime=0;
   finaleVideo.muted=false;
   videoBar.style.transform="scaleX(0)";
   rewatch.hidden=true;
+  openLetterBtn.hidden=true;
   syncFinaleUI();
   try{
     await finaleVideo.play();
@@ -716,6 +723,7 @@ finaleVideo.addEventListener("click",()=>{
   if(finaleVideo.paused || finaleVideo.ended) playFinale(finaleVideo.ended);
   else {
     finaleVideo.pause();
+    openLetterBtn.hidden=false;
     syncFinaleUI("Resume");
   }
 });
@@ -724,10 +732,21 @@ finaleVideo.addEventListener("pause",()=>{if(!finaleVideo.ended) syncFinaleUI()}
 finaleVideo.addEventListener("ended",()=>{
   videoBar.style.transform="scaleX(1)";
   rewatch.hidden=false;
+  openLetterBtn.hidden=false;
   syncFinaleUI("Watch again ♡");
+  clearTimeout(finaleEndTimer);
+  finaleEndTimer=setTimeout(()=>{
+    if(scene()==="finale" && finaleVideo.ended) startLetter();
+  },1150);
 });
 finaleVideo.addEventListener("error",()=>{
+  openLetterBtn.hidden=false;
   syncFinaleUI("Tap to retry");
+});
+openLetterBtn.addEventListener("click",()=>{
+  clearTimeout(finaleEndTimer);
+  finaleVideo.pause();
+  startLetter();
 });
 muteToggle.addEventListener("click",()=>{
   finaleVideo.muted=!finaleVideo.muted;
@@ -737,6 +756,247 @@ muteToggle.addEventListener("click",()=>{
 rewatch.addEventListener("click",()=>{
   finaleVideo.muted=false;
   playFinale(true);
+});
+
+let letterUnlocking=false, letterOpened=false;
+const letterStorageKey="birthday.letter.v1";
+function currentLetter(){
+  try{
+    const value=JSON.parse(localStorage.getItem(letterStorageKey));
+    if(value && ["date","greeting","signature","closing"].every(k=>typeof value[k]==="string") &&
+       value.signature.trim() && Array.isArray(value.paragraphs) && value.paragraphs.every(p=>typeof p==="string"))return value;
+  }catch{ /* The original letter also works when storage is blocked. */ }
+  return story.letter;
+}
+
+const signatureButton=$("letterSignature"), pinDialog=$("pinDialog"), editor=$("letterEditor");
+let holdTimer;
+function stopHold(){
+  clearTimeout(holdTimer);
+}
+function startHold(){
+  stopHold();
+  holdTimer=setTimeout(()=>{
+    if(scene()!=="letterScene" || !letterOpened || !editor.hidden || pinDialog.open)return;
+    $("letterPin").value="";
+    $("pinError").textContent="";
+    pinDialog.showModal();
+    $("letterPin").focus();
+  },5000);
+}
+signatureButton.addEventListener("pointerdown",e=>{
+  if(!e.isPrimary || e.button!==0)return;
+  signatureButton.setPointerCapture(e.pointerId);
+  startHold();
+});
+signatureButton.addEventListener("pointermove",e=>{
+  if(!signatureButton.hasPointerCapture(e.pointerId))return;
+  const box=signatureButton.getBoundingClientRect();
+  if(e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom)stopHold();
+});
+for(const event of ["pointerup","pointercancel","lostpointercapture","keyup","blur"])
+  signatureButton.addEventListener(event,stopHold);
+signatureButton.addEventListener("contextmenu",e=>e.preventDefault());
+signatureButton.addEventListener("keydown",e=>{
+  if(e.key==="Enter" || e.key===" "){
+    e.preventDefault();
+    if(!e.repeat)startHold();
+  }
+});
+window.addEventListener("blur",stopHold);
+document.addEventListener("visibilitychange",stopHold);
+
+$("pinCancel").onclick=()=>pinDialog.close();
+pinDialog.onclose=()=>{$("letterPin").value=""};
+$("pinForm").onsubmit=e=>{
+  e.preventDefault();
+  const input=$("letterPin");
+  const pin=input.value.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632));
+  if(pin!=="2005"){
+    $("pinError").textContent="الرمز مش صحيح، جرّب تاني.";
+    input.value="";
+    input.focus();
+    return;
+  }
+  pinDialog.close();
+  const saved=currentLetter();
+  for(const field of ["date","greeting","closing","signature"])
+    editor.elements.namedItem(field).value=saved[field];
+  editor.elements.namedItem("message").value=saved.paragraphs.join("\n\n");
+  $("saveError").textContent="";
+  $("letterView").hidden=$("letterActions").hidden=true;
+  editor.hidden=false;
+  letterScene.scrollTop=0;
+};
+function finishEditing(){
+  editor.hidden=true;
+  $("letterView").hidden=$("letterActions").hidden=false;
+  populateLetter();
+  letterScene.scrollTop=0;
+  $("parchmentSheet").focus({preventScroll:true});
+}
+$("editCancel").onclick=finishEditing;
+editor.onsubmit=e=>{
+  e.preventDefault();
+  const field=name=>editor.elements.namedItem(name).value.trim();
+  const updated={
+    date:field("date"),greeting:field("greeting"),
+    paragraphs:field("message").split(/\n\s*\n/),
+    closing:field("closing"),signature:field("signature")
+  };
+  if(!updated.signature || !field("message")){
+    $("saveError").textContent="اكتب الرسالة والتوقيع الأول.";
+    return;
+  }
+  try{
+    localStorage.setItem(letterStorageKey,JSON.stringify(updated));
+  }catch{
+    $("saveError").textContent="الحفظ متاحش. انسخ كلامك قبل ما تقفل الصفحة وراجع إعدادات التخزين.";
+    return;
+  }
+  finishEditing();
+};
+
+function populateLetter(){
+  const {date,greeting,paragraphs,closing,signature}=currentLetter();
+  $("letterDate").textContent=date||"";
+  $("letterGreeting").textContent=greeting||"";
+  const body=$("letterBody");
+  body.innerHTML="";
+  for(const text of (paragraphs||[])){
+    const p=document.createElement("p");
+    p.textContent=text;
+    body.append(p);
+  }
+  $("letterClosing").textContent=closing||"";
+  $("letterSignature").textContent=signature||"";
+}
+async function startLetter(){
+  if(scene()==="letterScene") return;
+  populateLetter();
+  clearTimeout(finaleEndTimer);
+  finaleVideo.pause();
+  $(scene()).classList.add("fade");
+  cat.classList.remove("visible");
+  await delay(850);
+  if(!letterOpened){
+    letterScene.dataset.stage="locked";
+    envelope.classList.remove("flap-open","opened");
+    parchmentStage.hidden=true;
+    letterUnlocking=false;
+  } else {
+    letterScene.dataset.stage="open";
+    parchmentStage.hidden=false;
+  }
+  reveal("letterScene");
+  prepareBottle();
+  letterScene.scrollTop=0;
+}
+// Both halves start on the same parabola. Each bulb follows its point
+// on the wire, even when the free ends swing back toward the edges.
+let wireStart, wireFrame, wireTimer;
+function letterLights(){
+  cancelAnimationFrame(wireFrame);
+  clearTimeout(wireTimer);
+  const host=$("letterLights");
+  lights(host);
+  const svg=host.firstChild, w=host.clientWidth, h=host.clientHeight;
+  const height=svg.getBoundingClientRect().height;
+  svg.setAttribute("viewBox","0 0 "+w+" "+height);
+  const left=svg.firstChild, right=left.cloneNode();
+  svg.append(right);
+  const bulbs=Array.from(host.querySelectorAll(".bulb"));
+  const half=bulbs.length/2, sag=height*.59;
+  const length=Math.hypot(w/2,sag);
+  const startAngle=Math.atan2(sag,w/2);
+  const reach=Math.min(w*.085,82);
+  const endAngle=Math.acos(reach/length);
+  const drop=Math.min(length,h*.88);
+  function draw(now){
+    const t=reduce?5:Math.max(0,(now-wireStart)/1000);
+    for(let side=0;side<2;side++){
+      const anchor=side?w:0, dir=side?-1:1;
+      const time=t*(side ? .94 : 1);
+      const fall=smooth(time/.78);
+      const swing=Math.max(0,time-.78);
+      const wobble=12*swing*Math.exp(-1.95*swing)*Math.sin(7*swing);
+      const angle=startAngle+(endAngle-startAngle)*fall;
+      const dx=length*Math.cos(angle)-reach*.26*wobble;
+      const dy=(length+(drop-length)*fall)*Math.sin(angle);
+      const top=.12*height;
+      const bend=fall*(Math.min(22,w*.033)+reach*.16*wobble);
+      const bow=sag*(1-fall);
+      const x=u=>anchor+dir*(dx*u+bend*4*u*(1-u));
+      const y=u=>top+dy*u+bow*u*(1-u);
+      (side?right:left).setAttribute("d",
+        'M'+anchor+' '+top+' Q'+(anchor+dir*(dx/2+2*bend))+' '+(top+(dy+bow)/2)+' '+x(1)+' '+y(1));
+      for(let j=0;j<half;j++){
+        const u=(j+.5)/half;
+        const bulb=bulbs[side*half+j];
+        bulb.style.left=x(u)+"px";
+        bulb.style.top=(y(u)+4)+"px";
+      }
+    }
+    if(now>=wireStart && t<4.8)wireFrame=requestAnimationFrame(draw);
+  }
+  const now=performance.now();
+  if(!reduce && now<wireStart){
+    draw(now);
+    wireTimer=setTimeout(()=>{wireFrame=requestAnimationFrame(draw)},wireStart-now+20);
+  }else draw(now);
+}
+
+function prepareBottle(){
+  if(letterOpened)return;
+  wireStart=performance.now()+6600;
+  letterLights();
+  const entrance=keyButton.getAnimations().find(a=>a.animationName==="deliver");
+  if(!entrance)return;
+  keyButton.disabled=envelope.disabled=true;
+  entrance.finished.catch(()=>{}).then(()=>{
+    keyButton.disabled=envelope.disabled=false;
+  });
+}
+async function unlockEnvelope(){
+  if(letterUnlocking || letterOpened || scene()!=="letterScene") return;
+  letterUnlocking=true;
+  letterScene.dataset.stage="unlocking";
+  if(!reduce){
+    // Anchor the teeth to the centre of the keyhole before turning the key.
+    const key=heldKey.getBoundingClientRect(), lock=heartLock.getBoundingClientRect();
+    const x=lock.left+lock.width*.5-key.left-key.width*.5;
+    const y=lock.top+lock.height*.65-key.top-key.height*.5;
+    await heldKey.animate([
+      {transform:"rotate(80deg)"},
+      {transform:"translate("+x*.48+"px,"+y*.46+"px) rotate(33deg) scale(1.15)",offset:.38},
+      {transform:"translate("+x+"px,"+y+"px) rotate(0deg) translateY(-35%)",offset:.72},
+      {transform:"translate("+x+"px,"+y+"px) rotate(75deg) translateY(-35%)",offset:.88,opacity:1},
+      {transform:"translate("+x+"px,"+y+"px) rotate(82deg) translateY(-35%)",opacity:0}
+    ],{duration:1650,easing:"ease-in-out"}).finished;
+    letterScene.dataset.stage="unlocked";
+    await delay(450);
+    envelope.classList.add("flap-open");
+    await delay(650);
+    envelope.classList.add("opened");
+    await delay(1050);
+  }
+  letterOpened=true;
+  parchmentStage.hidden=false;
+  parchmentStage.getBoundingClientRect();
+  letterScene.dataset.stage="open";
+  letterScene.scrollTop=0;
+  $("parchmentSheet").focus({preventScroll:true});
+  letterUnlocking=false;
+}
+keyButton.addEventListener("click",unlockEnvelope);
+envelope.addEventListener("click",unlockEnvelope);
+$("watchVideoAgain").addEventListener("click",()=>{
+  if(scene()!=="letterScene") return;
+  startFinale();
+});
+$("letterReplay").addEventListener("click",()=>{
+  if(location.hash==="#letter") history.replaceState(null,"",location.pathname+location.search);
+  location.reload();
 });
 document.addEventListener("keydown",e=>{
   if(scene()!=="finale") return;
@@ -751,11 +1011,30 @@ document.addEventListener("keydown",e=>{
 });
 $("replay").onclick=()=>location.reload();
 window.addEventListener("resize",()=>{
-  if(scene()==="journey")measureJourney();
+  if(scene()==="letterScene" && !letterOpened)letterLights();
+  else if(scene()==="journey")measureJourney();
   else {
     if(scene()==="cake") lights();
     moveCat();
   }
 });
-lights();
-setTimeout(walkIn,9550);
+function openHashLetter(){
+  if(location.hash!=="#letter") return false;
+  populateLetter();
+  letterOpened=false;
+  letterUnlocking=false;
+  letterScene.dataset.stage="locked";
+  envelope.classList.remove("flap-open","opened");
+  parchmentStage.hidden=true;
+  finaleVideo.pause();
+  cat.classList.remove("visible");
+  reveal("letterScene");
+  prepareBottle();
+  letterScene.scrollTop=0;
+  return true;
+}
+window.addEventListener("hashchange",openHashLetter);
+if(!openHashLetter()){
+  lights();
+  setTimeout(walkIn,9550);
+}
