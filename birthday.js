@@ -759,7 +759,7 @@ rewatch.addEventListener("click",()=>{
 });
 
 let letterUnlocking=false, letterOpened=false;
-const letterStorageKey="birthday.letter.v1";
+const letterStorageKey="birthday.letter.v2";
 function currentLetter(){
   try{
     const value=JSON.parse(localStorage.getItem(letterStorageKey));
@@ -1038,3 +1038,57 @@ if(!openHashLetter()){
   lights();
   setTimeout(walkIn,9550);
 }
+
+// Ensemble rendering of Mildred Hill's public-domain birthday tune,
+// The Everyday Song Book, 5th edition (1922), No. 16.
+function setupMusic(){
+  const musicTrack=$("musicTrack"), button=$("musicToggle");
+  let enabled=true, context, volume;
+  try{ enabled=localStorage.getItem("birthday.piano")!=="off"; }catch{}
+  function playing(){
+    return !musicTrack.paused && (!context || context.state==="running");
+  }
+  function sync(){
+    const on=playing();
+    button.setAttribute("aria-pressed",String(on));
+    button.setAttribute("aria-label",on?"كتم الموسيقى":"تشغيل الموسيقى");
+  }
+  function mix(){
+    const duck=!finaleVideo.paused && !finaleVideo.ended && !finaleVideo.muted;
+    const level=duck ? .075 : .38;
+    if(volume)volume.gain.setTargetAtTime(level,context.currentTime,.25);
+    else musicTrack.volume=level;
+  }
+  // The looping player stays outside the individual scenes.
+  if(window.AudioContext && location.protocol!=="file:"){
+    try{
+      const audio=new AudioContext();
+      const gain=audio.createGain();
+      gain.gain.value=.38;
+      audio.createMediaElementSource(musicTrack).connect(gain).connect(audio.destination);
+      context=audio;
+      volume=gain;
+      context.onstatechange=sync;
+    }catch{ /* Native audio also works without Web Audio. */ }
+  }
+  function startMusic(e){
+    if(!enabled || playing() || button.contains(e?.target || null))return;
+    if(context && context.state!=="running")context.resume().catch(sync);
+    if(musicTrack.paused)musicTrack.play().catch(sync);
+  }
+  for(const event of ["playing","pause","error"])musicTrack.addEventListener(event,sync);
+  for(const event of ["playing","pause","ended","volumechange"])finaleVideo.addEventListener(event,mix);
+  for(const event of ["pointerdown","pointerup","touchend","keydown","click"])
+    document.addEventListener(event,startMusic,{capture:true,passive:true});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)startMusic()});
+  button.addEventListener("click",()=>{
+    enabled=!playing();
+    if(enabled)startMusic();
+    else musicTrack.pause();
+    try{localStorage.setItem("birthday.piano",enabled?"on":"off")}catch{}
+    sync();
+  });
+  mix();
+  startMusic();
+}
+setupMusic();

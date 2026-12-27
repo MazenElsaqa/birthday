@@ -229,13 +229,13 @@ footer{height:85svh;display:grid;place-items:center;font-size:56px;color:#ff9e9a
 [data-stage=unlocked] .courier,[data-stage=unlocked] #keyButton:before{opacity:0;transition:opacity .7s}
 @media(prefers-reduced-motion:reduce){#bottle{display:none}}
 [data-stage=open] #vaultStage{opacity:0;visibility:hidden;transition:opacity .85s,visibility 0s .85s}
-#parchmentStage{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(22px,env(safe-area-inset-top)) 0 max(22px,env(safe-area-inset-bottom));gap:22px;opacity:0;transform:translateY(11vh) scale(.8);transition:opacity .8s,transform 1.15s cubic-bezier(.21,.65,.22,1)}
+#parchmentStage{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(68px + env(safe-area-inset-top)) 0 max(22px,env(safe-area-inset-bottom));gap:22px;opacity:0;transform:translateY(11vh) scale(.8);transition:opacity .8s,transform 1.15s cubic-bezier(.21,.65,.22,1)}
 [data-stage=open] #parchmentStage{opacity:1;transform:none}
 #parchmentSheet{position:relative;width:min(91vw,550px);padding:clamp(24px,7vw,48px);background:linear-gradient(177deg,transparent 32%,#7446220a 33%,#ffffff45 33.3%,transparent 34%,transparent 65%,#9a714e12 66%,#fff7 66.2%,transparent 67%),linear-gradient(115deg,#fff2d7,#fae9ce 46%,#f5dcb7);box-shadow:0 10px 35px #100300ab,inset 0 0 35px #ab692430;color:#3a211d;outline:none;border-radius:2px;font:clamp(19px,4.9vw,22px)/1.74 Amiri,serif;text-align:right;user-select:text;-webkit-user-select:text}
 #letterDate{direction:ltr;float:left;color:#8f5841;font-size:.85em}
 #letterGreeting,#letterClosing,#letterSignature{font:400 1.48em/1.6 "Aref Ruqaa",serif;white-space:normal;color:#722723;text-align:right;text-shadow:none}
-#letterBody p{margin:.65em 0}
-#letterClosing{font-size:1.12em;margin:1em 0 .4em}
+#letterBody p{margin:1.05em 0;line-height:2.05;text-wrap:pretty}
+#letterClosing{font-size:1.12em;line-height:1.95;margin:1.25em 0 .75em}
 #letterSignature{text-align:left;transform:rotate(-5deg);transform-origin:left}
 #letterActions{display:flex;gap:12px}
 #letterActions button{background:none;border:0;color:#ffdfbf}
@@ -255,3 +255,13 @@ footer{height:85svh;display:grid;place-items:center;font-size:56px;color:#ff9e9a
 #pinForm button,#letterEditor button{padding:7px 22px;border-radius:12px;min-height:44px}
 #pinForm button[type=submit],#letterEditor button[type=submit]{background:#702840;color:white}
 #pinError,#saveError{color:#992036;font-size:18px}
+
+#musicToggle{position:fixed;z-index:6;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#ffe7ce;background:#100613aa;border:1px solid #ffe2cf42;opacity:.82}
+#musicToggle[aria-pressed=true] .offMark{display:none}
+#musicToggle:hover,#musicToggle:focus-visible{opacity:1}
+#gift[data-scene=cake]~#musicToggle{animation:appear 1.5s 1.95s backwards}
+#gift[data-scene=letterScene]~#musicToggle{color:#f6ddff}
+@media(prefers-reduced-motion:no-preference){
+  #gift[data-scene=letterScene]:has([data-stage=locked])~#musicToggle{animation:musicBlackout 3s 3.4s ease-in-out}
+  @keyframes musicBlackout{0%,100%{opacity:.82}15%,48%{opacity:0;visibility:hidden}}
+}

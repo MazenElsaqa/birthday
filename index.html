@@ -274,6 +274,14 @@
     </svg>
   </div>
 </main>
+<audio id="musicTrack" src="assets/birthday-band.m4a" loop preload="auto"></audio>
+<button id="musicToggle" type="button" aria-label="تشغيل الموسيقى" aria-pressed="false">
+  <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor">
+    <path d="M9 6v11m11-13v11M9 6l11-3v3L9 9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <ellipse cx="6.3" cy="17.5" rx="3.6" ry="2.8"/><ellipse cx="17.3" cy="15.5" rx="3.6" ry="2.8"/>
+    <path class="offMark" d="M3 2L22 22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+  </svg>
+</button>
 <dialog id="pinDialog" dir="rtl" lang="ar" aria-labelledby="pinTitle">
   <form id="pinForm" autocomplete="off">
     <label id="pinTitle">رمز التعديل<input id="letterPin" dir="ltr" type="password" inputmode="numeric" maxlength="4" required autofocus></label>
