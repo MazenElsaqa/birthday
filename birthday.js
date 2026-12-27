@@ -759,7 +759,7 @@ rewatch.addEventListener("click",()=>{
 });
 
 let letterUnlocking=false, letterOpened=false;
-const letterStorageKey="birthday.letter.v2";
+const letterStorageKey="birthday.letter.v3";
 function currentLetter(){
   try{
     const value=JSON.parse(localStorage.getItem(letterStorageKey));
